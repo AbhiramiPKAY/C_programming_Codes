@@ -1,0 +1,259 @@
+#include<stdio.h>
+#include<string.h>
+void addtask()
+{
+	int q,i;
+	char task[100];
+	FILE *ptr;
+	ptr=fopen("To_do_list.txt","a");
+	if(ptr==NULL)
+	{
+		printf("FILE CANNOT BE OPENED!");
+		return;
+	}
+	printf("Enter number of tasks to be written\n");
+	scanf("%d",&q);
+	getchar();
+	for(i=1;i<=q;i++)
+	{
+		printf("Enter task: ");
+		fgets(task,100,stdin);
+		task[strcspn(task, "\n")] = '\0';
+		fprintf(ptr, "%s\n", task);
+	}
+	fclose(ptr);
+	printf("Task saved!\n");
+}
+
+void viewpendingtask()
+{
+	char task[100];
+	FILE *ptr;
+	ptr=fopen("To_do_list.txt","r");
+	if(ptr==NULL)
+	{
+		printf("FILE CANNOT BE OPENED!");
+		return;
+	}
+	printf("\n---PENDING TASKS---\n");
+	while (fgets(task, sizeof(task), ptr) != NULL)
+	{
+    	task[strcspn(task, "\n")] = '\0';
+    	if (strstr(task, "[DONE]") == NULL)
+    	{
+        	printf("%s\n", task);
+    	}
+	}
+	fclose(ptr);
+}
+
+void editTask()
+{
+    FILE *src, *temp;
+    char line[100];
+    char newTask[100];
+    int target, lineNo = 1;
+
+    src = fopen("To_do_list.txt", "r");
+    if (src == NULL)
+    {
+        printf("FILE CANNOT BE OPENED!\n");
+        return;
+    }
+
+    temp = fopen("temp.txt", "w");
+    if (temp == NULL)
+    {
+        printf("TEMP FILE CANNOT BE CREATED!\n");
+        fclose(src);
+        return;
+    }
+
+    printf("Enter task number to edit: ");
+    scanf("%d", &target);
+    getchar();
+    printf("Enter updated task: ");
+    fgets(newTask, sizeof(newTask), stdin);
+    newTask[strcspn(newTask, "\n")] = '\0';
+
+    while (fgets(line, sizeof(line), src) != NULL)
+    {
+        line[strcspn(line, "\n")] = '\0';
+
+        if (lineNo == target)
+        {
+            fprintf(temp, "%s\n", newTask);
+        }
+        else
+        {
+            fprintf(temp, "%s\n", line);
+        }
+        lineNo++;
+    }
+
+    fclose(src);
+    fclose(temp);
+
+    remove("To_do_list.txt");
+    rename("temp.txt", "To_do_list.txt");
+
+    printf("Task edited!\n");
+}
+
+void markcompleted()
+{
+    FILE *src, *temp;
+    char line[100];
+    int target, lineNo = 1;
+
+    src = fopen("To_do_list.txt", "r");
+    if (src == NULL)
+    {
+        printf("FILE CANNOT BE OPENED!\n");
+        return;
+    }
+
+    temp = fopen("temp.txt", "w");
+    if (temp == NULL)
+    {
+        printf("TEMP FILE CANNOT BE CREATED!\n");
+        fclose(src);
+        return;
+    }
+
+    printf("Enter task number to mark as completed: ");
+    scanf("%d", &target);
+    getchar();
+
+    while (fgets(line, sizeof(line), src) != NULL)
+    {
+        line[strcspn(line, "\n")] = '\0';
+
+        if (lineNo == target)
+        {
+            if (strstr(line, "[DONE]") == NULL)
+            {
+                fprintf(temp, "%s [DONE]\n", line);
+            }
+            else
+            {
+                fprintf(temp, "%s\n", line);
+                printf("Task is already marked completed.\n");
+            }
+        }
+        else
+        {
+            fprintf(temp, "%s\n", line);
+        }
+        lineNo++;
+    }
+
+    fclose(src);
+    fclose(temp);
+
+    remove("To_do_list.txt");
+    rename("temp.txt", "To_do_list.txt");
+    printf("Updated!\n");
+}
+
+void deletetask()
+{
+    FILE *src, *temp;
+    char line[100];
+    int target, lineNo = 1;
+
+    src = fopen("To_do_list.txt", "r");
+    if (src == NULL)
+    {
+        printf("FILE CANNOT BE OPENED!\n");
+        return;
+    }
+
+    temp = fopen("temp.txt", "w");
+    if (temp == NULL)
+    {
+        printf("TEMP FILE CANNOT BE CREATED!\n");
+        fclose(src);
+        return;
+    }
+
+    printf("Enter task number to delete: ");
+    scanf("%d", &target);
+    getchar();
+
+    while (fgets(line, sizeof(line), src) != NULL)
+    {
+        line[strcspn(line, "\n")] = '\0';
+
+        if (lineNo != target)
+        {
+            fprintf(temp, "%s\n", line);
+        }
+        lineNo++;
+    }
+
+    fclose(src);
+    fclose(temp);
+
+    remove("To_do_list.txt");
+    rename("temp.txt", "To_do_list.txt");
+
+    printf("Task deleted!\n");
+}
+
+void finish()
+{
+    printf("To-Do List is done. All the best!\n");
+}
+
+int main()
+{
+	int n=0;
+	printf("*****TO DO LIST******\n");
+	printf("********MENU*********");
+	printf("\n1.Add task\n2.View pending tasks only\n3.Edit task\n4.Mark task as completed\n5.Delete task\n6.Exit\n");
+	while(n!=6)
+	{
+		printf("Enter your choice:\n");
+		scanf("%d",&n);
+		switch(n)
+			{
+				case 1:
+					{
+						addtask();
+						break;	
+					}
+				case 2:
+					{
+						viewpendingtask();
+						break;	
+					}
+				case 3:
+					{
+						editTask();
+						break;
+					}
+				case 4:
+					{
+						markcompleted();
+						break;
+					}
+				case 5:
+					{
+						deletetask();
+						break;
+					}
+				case 6:
+					{
+						finish();
+						break;
+					}
+				default:
+					{
+						printf("Invalid!");
+						break;
+					}
+			}
+	}
+	return 0;
+}
